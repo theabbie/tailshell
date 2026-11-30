@@ -100,7 +100,13 @@ summary{cursor:pointer;color:var(--muted);font-size:13px}
 
   <div class="card" id="join-card">
     <h2>1. Join your tailnet</h2>
-    <p>Create a one-time auth key in Tailscale (Settings &rarr; Keys). It is sent once to add a node named <code>tailshell</code> to your tailnet and is never stored.</p>
+    <p>Sign in with Tailscale, or paste a one-time auth key (Settings &rarr; Keys). Either way a node named <code>tailshell</code> is added to your tailnet. The key is sent once and never stored; with sign-in you log in on Tailscale's own page.</p>
+    <div id="login-block">
+      <div class="row"><button class="primary" id="ts-login">Sign in with Tailscale</button><span class="hint" id="login-hint"></span></div>
+      <p class="hint hide" id="login-wait" style="margin-top:10px">A Tailscale sign-in page should have opened in a new tab (<a id="login-link" target="_blank" rel="noopener noreferrer">open it here</a> if not). Sign in and approve the device; this page continues by itself.</p>
+      <div class="err hide" id="login-err"></div>
+      <p style="margin:16px 0 0">Or use an auth key:</p>
+    </div>
     <label for="authkey">Tailscale auth key</label>
     <input id="authkey" type="password" autocomplete="off" spellcheck="false" placeholder="tskey-auth-...">
     <details>
@@ -230,15 +236,36 @@ summary{cursor:pointer;color:var(--muted);font-size:13px}
   }
   $("dtype").onchange = syncType;
 
+  function joined(r) {
+    state = r.state; $("authkey").value = ""; $("stateout").value = state;
+    renderDevices(r.devices); show("dev-card", true); show("pair-card", false); show("out-card", false);
+  }
+
+  $("ts-login").onclick = function () {
+    err("login-err", "");
+    busy($("ts-login"), "login-hint", true, "Asking Tailscale for a sign-in link…");
+    var stop = function (e) { if (e) err("login-err", e.message); show("login-wait", false); busy($("ts-login"), "login-hint", false); };
+    api("/api/connect", { login: true }).then(function (r) {
+      var id = r.loginId, until = Date.now() + 7 * 60 * 1000;
+      $("login-link").href = r.loginUrl; show("login-wait", true); $("login-hint").textContent = "";
+      window.open(r.loginUrl, "_blank", "noopener,noreferrer");
+      (function poll() {
+        api("/api/connect", { loginId: id }).then(function (c) {
+          if (c.done) { stop(); return joined(c); }
+          if (c.loginUrl) $("login-link").href = c.loginUrl;
+          if (Date.now() > until) throw new Error("The sign-in link expired. Start again.");
+          setTimeout(poll, 1500);
+        }).catch(stop);
+      })();
+    }).catch(stop);
+  };
+
   $("join").onclick = function () {
     err("join-err", "");
     var st = $("statein").value.trim(), key = $("authkey").value.trim();
     if (!st && !key) { err("join-err", "Enter an auth key or paste node state."); return; }
     busy($("join"), "join-hint", true, "Joining the tailnet (can take ~10s)…");
-    api("/api/connect", st ? { state: st } : { authKey: key }).then(function (r) {
-      state = r.state; $("authkey").value = ""; $("stateout").value = state;
-      renderDevices(r.devices); show("dev-card", true); show("pair-card", false); show("out-card", false);
-    }).catch(function (e) { err("join-err", e.message); })
+    api("/api/connect", st ? { state: st } : { authKey: key }).then(joined).catch(function (e) { err("join-err", e.message); })
       .then(function () { busy($("join"), "join-hint", false); });
   };
 

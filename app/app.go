@@ -122,9 +122,42 @@ func connect(w http.ResponseWriter, r *http.Request) {
 	var b struct {
 		AuthKey string `json:"authKey"`
 		State   string `json:"state"`
+		Login   bool   `json:"login"`
+		LoginID string `json:"loginId"`
 	}
 	if readBody(r, &b) != nil {
 		fail(w, 400, errors.New("invalid request"))
+		return
+	}
+	if b.Login {
+		id, url, err := tailx.BeginLogin(r.Context())
+		if err != nil {
+			fail(w, 502, err)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"loginId": id, "loginUrl": url})
+		return
+	}
+	if b.LoginID != "" {
+		state, url, done, err := tailx.FinishLogin(r.Context(), b.LoginID)
+		if errors.Is(err, tailx.ErrNoLogin) {
+			fail(w, 410, err)
+			return
+		}
+		if err != nil {
+			fail(w, 502, err)
+			return
+		}
+		if !done {
+			writeJSON(w, 200, map[string]any{"done": false, "loginUrl": url})
+			return
+		}
+		devs, err := tailx.Devices(r.Context(), state)
+		if err != nil {
+			fail(w, 502, err)
+			return
+		}
+		writeJSON(w, 200, map[string]any{"done": true, "state": base64.StdEncoding.EncodeToString(state), "devices": devs})
 		return
 	}
 	var state []byte

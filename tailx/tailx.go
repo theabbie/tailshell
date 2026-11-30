@@ -116,6 +116,12 @@ func Init(ctx context.Context, authKey string) ([]byte, error) {
 		os.RemoveAll(dir)
 		return nil, errors.New("could not join the tailnet with that key (expired, revoked, or wrong?): " + err.Error())
 	}
+	return adopt(ctx, srv, dir)
+}
+
+// adopt reads the node state of a node that is up, and keeps the node for the
+// rest of the request.
+func adopt(ctx context.Context, srv *tsnet.Server, dir string) ([]byte, error) {
 	var state []byte
 	var err error
 	for i := 0; i < 30; i++ {

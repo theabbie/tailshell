@@ -52,6 +52,7 @@ var Privacy = doc("Privacy policy", `
 <h2>Data it handles</h2>
 <ul>
 <li><b>Tailscale auth key.</b> You type it into the tailshell page once. It is used to add a node named <code>tailshell</code> to your tailnet and is not stored or logged by the application.</li>
+<li><b>Tailscale sign-in.</b> If you choose "Sign in with Tailscale", you log in on Tailscale's own page; tailshell never sees your Tailscale password. It only receives the identity of the new <code>tailshell</code> node, which is handled like the auth key flow below.</li>
 <li><b>Pairing details.</b> The phone's address, the wireless-debugging ports and the six-digit pairing code are used once to pair the phone and are not stored.</li>
 <li><b>Connection token.</b> After pairing, the connection (the phone's adb key, its address and port, and the Tailscale node identity) is encrypted into a token that is given to you or to your AI client. The application keeps no copy. Whoever operates the deployment holds the encryption secret and can decrypt tokens that deployment issued.</li>
 <li><b>Phone content while in use.</b> When your AI client uses a tool, screen contents (screenshots and on-screen text), the commands it sends and their results pass through the server's memory between your AI client and your phone. The application does not store them.</li>

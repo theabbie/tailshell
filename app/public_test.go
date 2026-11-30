@@ -41,3 +41,13 @@ func TestTCPOption(t *testing.T) {
 		t.Errorf("/tcp: %d", w.Code)
 	}
 }
+
+func TestSignInOption(t *testing.T) {
+	home := call("GET", "/", "").Body.String()
+	if !strings.Contains(home, `id="ts-login"`) || strings.Contains(home, "TS_LOGIN") {
+		t.Error("home page is missing the Tailscale sign-in option")
+	}
+	if w := call("GET", "/login", ""); w.Code != 404 {
+		t.Errorf("/login: %d", w.Code)
+	}
+}

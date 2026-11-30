@@ -90,7 +90,7 @@ In one test with the phone in India, a call took about 3.4 s from `iad1` and abo
 ## 2. Set up Tailscale
 
 1. Create a Tailscale account at <https://login.tailscale.com> and install the **Tailscale app on your phone** ([Google Play](https://play.google.com/store/apps/details?id=com.tailscale.ipn)). Sign in and turn it on. Your phone now appears in your tailnet with a `100.x.y.z` address.
-2. In the Tailscale admin console go to **Settings → Keys → Generate auth key**. A plain one-off key is enough: leave *Reusable* and *Ephemeral* off. If your tailnet has device approval enabled, tick *Pre-approved*. Copy the `tskey-auth-…` key. You'll paste it into tailshell once, and it is never stored.
+2. Either skip this step and use **Sign in with Tailscale** on the pairing page (no key needed), or in the Tailscale admin console go to **Settings → Keys → Generate auth key**. A plain one-off key is enough: leave *Reusable* and *Ephemeral* off. If your tailnet has device approval enabled, tick *Pre-approved*. Copy the `tskey-auth-…` key. You'll paste it into tailshell once, and it is never stored.
 
 ![Tailscale app showing the phone and the tailshell node](docs/screenshots/01-tailscale-devices.png)
 
@@ -143,9 +143,10 @@ sequenceDiagram
     Note over You: paste the MCP URL into your AI client
 ```
 
-![The tailshell home page](docs/screenshots/home-landscape.png)
+![The tailshell home page](docs/screenshots/home-signin.png)
 
-1. Open your deployment, paste your **Tailscale auth key** and press **Connect**. tailshell joins your tailnet as `tailshell` and lists your devices. (Already have a node state from an earlier run? Paste it under *Already have node state?* to skip the key.)
+1. Open your deployment and either press **Sign in with Tailscale** or paste your **Tailscale auth key** and press **Connect**. tailshell joins your tailnet as `tailshell` and lists your devices.
+   - *Sign in with Tailscale* opens Tailscale's own login page in a new tab. Sign in and approve the device, and the page continues by itself (you have about 7 minutes). tailshell never sees your Tailscale password. If your tailnet requires device approval, approve the new machine in the admin console. The sign-in session is kept in the server's memory while you do this, so on rare occasions a different server instance answers and the page asks you to start again. (Already have a node state from an earlier run? Paste it under *Already have node state?* to skip the key.)
 2. **Choose your phone** from the list and keep *Android phone* selected.
 3. On the phone, open **Wireless debugging → Pair device with pairing code**. A dialog shows a six-digit code and a *pairing* port.
 4. Enter the **connect port** (from the main Wireless debugging screen), the **pairing port** and the **pairing code**, then press **Pair and create MCP URL**.
@@ -193,7 +194,7 @@ Menu names change often, so if a label differs, check the vendor's page.
 
 1. In your client, add a custom MCP server with the URL `https://<your-deployment>/mcp` and choose **OAuth**. Leave the client ID and client secret empty.
 2. The client opens a browser window with the tailshell page and a notice saying which app and address you will be sent back to. Only continue if you started this from that app.
-   ![The tailshell page when a client such as ChatGPT starts OAuth](docs/screenshots/oauth-authorize.png)
+   ![The tailshell page when a client such as ChatGPT starts OAuth](docs/screenshots/oauth-authorize-signin.png)
 
 3. Either **pair the phone** as in step 4 (you'll see *Pair and authorize* instead of the URLs), or, if you already have a tailshell URL or token, paste it under **Already set up?** and press *Authorize with this*. If wireless debugging was toggled since then, enter the new connect port there too.
 4. You're sent back to the client, which now holds the connection. Nothing secret appears in the URL you typed.
