@@ -10,6 +10,12 @@ import (
 
 	"tailshell/adbx"
 	"tailshell/phone"
+	"tailshell/web"
+)
+
+const (
+	screenURI = "ui://tailshell/screen.html"
+	uiMime    = "text/html;profile=mcp-app"
 )
 
 const latestProtocol = "2025-06-18"
@@ -179,13 +185,22 @@ func writeResp(w http.ResponseWriter, rs []rpcResp, batch bool) {
 func toolList() []map[string]any {
 	out := make([]map[string]any, 0, len(phone.Tools))
 	for _, t := range phone.Tools {
-		out = append(out, map[string]any{
+		m := map[string]any{
 			"name":        t.Name,
 			"title":       t.Title,
 			"description": t.Description,
 			"inputSchema": t.Schema,
 			"annotations": map[string]any{"title": t.Title, "readOnlyHint": t.ReadOnly, "destructiveHint": t.Destructive, "openWorldHint": t.OpenWorld},
-		})
+		}
+		if t.UI != "" {
+			m["_meta"] = map[string]any{
+				"ui":                             map[string]any{"resourceUri": t.UI},
+				"openai/outputTemplate":          t.UI,
+				"openai/toolInvocation/invoking": "Opening the phone screen…",
+				"openai/toolInvocation/invoked":  "Phone screen ready",
+			}
+		}
+		out = append(out, m)
 	}
 	return out
 }
@@ -205,12 +220,24 @@ func handle(ctx context.Context, q rpcReq, token string, resolve adbx.DialResolv
 		}
 		resp.Result = map[string]any{
 			"protocolVersion": ver,
-			"capabilities":    map[string]any{"tools": map[string]any{}},
+			"capabilities":    map[string]any{"tools": map[string]any{}, "resources": map[string]any{}},
 			"serverInfo":      serverInfo(ctx),
 			"instructions":    instructions,
 		}
 	case "ping":
 		resp.Result = map[string]any{}
+	case "resources/list":
+		resp.Result = map[string]any{"resources": []any{map[string]any{"uri": screenURI, "name": "Phone screen", "mimeType": uiMime, "description": "Interactive view of the phone screen"}}}
+	case "resources/read":
+		var p struct {
+			URI string `json:"uri"`
+		}
+		json.Unmarshal(q.Params, &p)
+		if p.URI != screenURI {
+			resp.Error = &rpcErr{-32002, "resource not found"}
+			return resp, false
+		}
+		resp.Result = map[string]any{"contents": []any{map[string]any{"uri": screenURI, "mimeType": uiMime, "text": web.ScreenUI, "_meta": map[string]any{"ui": map[string]any{"prefersBorder": true}}}}}
 	case "tools/list":
 		resp.Result = map[string]any{"tools": toolList()}
 	case "tools/call":

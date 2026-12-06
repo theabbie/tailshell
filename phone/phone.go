@@ -20,6 +20,7 @@ type Tool struct {
 	ReadOnly    bool
 	Destructive bool
 	OpenWorld   bool
+	UI          string // MCP Apps UI resource shown with this tool's result
 }
 
 type Result struct {
@@ -82,6 +83,9 @@ var Tools = []Tool{
 	{Name: "phone_list_apps", Title: "List installed apps", ReadOnly: true,
 		Schema:      schema(map[string]any{"filter": str("optional substring to match")}),
 		Description: "List the package names of user-installed apps, optionally filtered by a case-insensitive substring (e.g. \"google\", \"bank\", \"maps\"). Use it to find the package name for phone_open_app."},
+	{Name: "phone_screen", ReadOnly: true, UI: "ui://tailshell/screen.html", Title: "Show phone screen",
+		Schema:      schema(map[string]any{}),
+		Description: "Show the phone's screen to the user in an interactive view inside the chat. The user sees the screen and can click it to tap, drag it to swipe, and use the Home, Back, Recents, Wake and typing controls; those actions go straight to the phone without passing through you. Call it when the user wants to see or control the phone themselves. It returns no image to you: use phone_screenshot or phone_ui to look at the screen yourself. This call changes nothing; the user's own taps, swipes, key presses and typed text in the view act on the phone."},
 	{Name: "phone_socket", Destructive: true, OpenWorld: true, Title: "Talk to a local socket on the phone",
 		Schema: schema(map[string]any{
 			"target":         str("what to connect to on the phone: localabstract:NAME, localfilesystem:/PATH or tcp:PORT (a port on the phone's own loopback)"),
@@ -126,6 +130,9 @@ func Call(ctx context.Context, token string, resolve adbx.DialResolver, name str
 	}
 	if a == nil {
 		a = map[string]any{}
+	}
+	if name == "phone_screen" {
+		return Result{Text: "The phone screen is now shown to the user in an interactive view. They can tap and swipe it themselves; use phone_screenshot or phone_ui if you need to look at the screen."}
 	}
 	geti := func(k string) (int, bool) {
 		v, ok := a[k].(float64)

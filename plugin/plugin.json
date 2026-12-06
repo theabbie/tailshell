@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tailshell",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Let an AI assistant use your own Android phone over your private Tailscale network: look at the screen, tap, swipe, type, open apps and links.",
   "author": {
     "name": "theabbie",

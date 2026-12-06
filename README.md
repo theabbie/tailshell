@@ -292,6 +292,19 @@ Set `ADDR` to change the listen address (for example `ADDR=0.0.0.0:8080`). Open 
 | `phone_list_apps` | `/list_apps` | Find installed package names |
 | `phone_shell` | `/shell` | Run an `adb shell` command (limited shell user) |
 | `phone_socket` | `/socket` | Send one request to a socket or port on the phone itself and return the reply, e.g. Chrome's DevTools |
+| `phone_screen` | `/screen` | Open an interactive view of the phone screen inside ChatGPT (see below; over HTTP it only returns a text message) |
+
+### Interactive screen view in ChatGPT
+
+`phone_screen` shows the phone's screen in a card inside the chat, using the MCP Apps UI mechanism: the tool points at a UI resource (`ui://tailshell/screen.html`) that the server returns from `resources/read`. In the card you can click the screen to tap, drag to swipe, and use Home, Back, Recents, Wake, Enter, a text box and an optional auto-refresh. Each action calls the same phone tools the model uses, through ChatGPT, then the screen is refreshed.
+
+![The phone screen view inside ChatGPT](docs/screenshots/phone-screen-widget.png)
+
+Things to know:
+
+- It works in hosts that render MCP Apps UIs (tested in ChatGPT). Over the HTTP API, `/screen` returns only a text message, because the page needs the host's bridge to reach the phone.
+- It refreshes by taking a screenshot, so it updates about every 2 to 3 seconds, not as smooth video.
+- Actions taken in the view act on the phone like the other tools do, including taps in banking or messaging apps, so treat it like the shell tool.
 
 ### Talking to a local socket (Chrome DevTools)
 

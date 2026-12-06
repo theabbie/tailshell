@@ -179,7 +179,12 @@ summary{cursor:pointer;color:var(--muted);font-size:13px}
       <input id="newport" inputmode="numeric">
       <div class="row"><button id="upd">Update URL</button><span class="hint" id="upd-hint"></span></div>
       <div class="err hide" id="upd-err"></div>
-      <div class="url hide" id="upd-url" style="margin-top:12px"></div>
+      <div class="hide" id="upd-out" style="margin-top:6px">
+        <label>MCP URL</label>
+        <div class="url" id="upd-mcp"></div>
+        <label>HTTP API URL</label>
+        <div class="url" id="upd-http"></div>
+      </div>
     </details>
   </div>
   <footer class="foot">Open source &middot; <a href="https://github.com/theabbie/tailshell" target="_blank" rel="noopener noreferrer">View the code on GitHub <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a><br><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/support">Support</a></footer>
@@ -312,12 +317,12 @@ summary{cursor:pointer;color:var(--muted);font-size:13px}
   copier("copyhttp", "httpurl", "copyhttp-hint");
 
   $("upd").onclick = function () {
-    err("upd-err", ""); show("upd-url", false);
+    err("upd-err", ""); show("upd-out", false);
     var port = parseInt($("newport").value, 10), url = $("oldurl").value.trim();
     if (!port || !url) { err("upd-err", "Enter the MCP URL and the new port."); return; }
     busy($("upd"), "upd-hint", true, "Reconnecting…");
     api("/api/port", { url: url, port: port }).then(function (r) {
-      $("upd-url").textContent = "MCP:  " + r.url + "\nHTTP: " + r.httpUrl; show("upd-url", true);
+      $("upd-mcp").textContent = r.url; $("upd-http").textContent = r.httpUrl; show("upd-out", true);
     }).catch(function (e) { err("upd-err", e.message); })
       .then(function () { busy($("upd"), "upd-hint", false); });
   };

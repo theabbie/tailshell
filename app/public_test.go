@@ -51,3 +51,10 @@ func TestSignInOption(t *testing.T) {
 		t.Errorf("/login: %d", w.Code)
 	}
 }
+
+func TestUpdatedURLsHaveNoPrefix(t *testing.T) {
+	home := call("GET", "/", "").Body.String()
+	if strings.Contains(home, `"MCP:  "`) || !strings.Contains(home, `id="upd-mcp"`) || !strings.Contains(home, `id="upd-http"`) {
+		t.Error("the updated URLs must be shown in their own boxes without a prefix")
+	}
+}
