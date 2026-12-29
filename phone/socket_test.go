@@ -17,6 +17,7 @@ func TestSocketArgs(t *testing.T) {
 	ok := []map[string]any{
 		{"target": "localabstract:chrome_devtools_remote", "http_path": "/json"},
 		{"target": "tcp:9222", "send": "ping"},
+		{"target": "tcp:65535", "send": "ping"},
 		{"target": "localabstract:chrome_devtools_remote", "websocket_path": "/devtools/page/AB", "messages": []any{`{"id":1}`}},
 	}
 	for _, a := range ok {
@@ -29,6 +30,8 @@ func TestSocketArgs(t *testing.T) {
 		{"target": "tcp:9222"},
 		{"target": "tcp:9222", "send": "a", "http_path": "/json"},
 		{"target": "file:/etc/passwd", "send": "a"},
+		{"target": "tcp:0", "send": "a"},
+		{"target": "tcp:65536", "send": "a"},
 		{"target": "tcp:9222", "http_path": "json"},
 		{"target": "tcp:9222", "websocket_path": "/x"},
 		{"target": "tcp:9222", "http_path": "/json", "http_method": "get /x"},

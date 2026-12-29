@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -49,6 +50,12 @@ func parseSocketArgs(a map[string]any) (target string, r socketReq, msg string) 
 	target = gets("target")
 	if !targetRe.MatchString(target) {
 		return "", r, "target must be localabstract:NAME, localfilesystem:/PATH or tcp:PORT (a socket or port on the phone itself)"
+	}
+	if strings.HasPrefix(target, "tcp:") {
+		port, _ := strconv.Atoi(strings.TrimPrefix(target, "tcp:"))
+		if port < 1 || port > 65535 {
+			return "", r, "tcp target port must be between 1 and 65535"
+		}
 	}
 	r = socketReq{Send: gets("send"), HTTPPath: gets("http_path"), Method: strings.ToUpper(gets("http_method")), Body: gets("http_body"), WSPath: gets("websocket_path")}
 	if r.Method == "" {
